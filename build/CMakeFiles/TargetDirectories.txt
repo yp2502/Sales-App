@@ -1,0 +1,3 @@
+C:/Users/DELL/lib/admissionApp-firstBranch[1]/build/CMakeFiles/runner.dir
+C:/Users/DELL/lib/admissionApp-firstBranch[1]/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/DELL/lib/admissionApp-firstBranch[1]/build/CMakeFiles/ZERO_CHECK.dir

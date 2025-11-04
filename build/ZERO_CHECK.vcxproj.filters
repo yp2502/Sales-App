@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\DELL\lib\admissionApp-firstBranch[1]\build\CMakeFiles\ae9b9b7cff3e50abce356b2ecf9e4f3e\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{BC4BAE7F-72E2-37A4-8FA7-D8CFDC7F3DED}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

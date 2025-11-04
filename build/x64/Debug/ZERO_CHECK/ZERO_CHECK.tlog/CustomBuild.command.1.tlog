@@ -1,0 +1,10 @@
+^C:\USERS\DELL\LIB\ADMISSIONAPP-FIRSTBRANCH[1]\BUILD\CMAKEFILES\AE9B9B7CFF3E50ABCE356B2ECF9E4F3E\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/DELL/lib/admissionApp-firstBranch[1]/admissionApp-firstBranch/windows/runner -BC:/Users/DELL/lib/admissionApp-firstBranch[1]/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/DELL/lib/admissionApp-firstBranch[1]/build/runner.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
