@@ -210,7 +210,7 @@ class _OtherDetailsPageState extends State<OtherDetailsPage> {
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
                     borderRadius: BorderRadius.circular(4),
-                    color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.grey.withOpacity(0.05),
+                    color: isSelected ? Theme.of(context).colorScheme.primary.withOpacity(0.1) : Colors.grey.withOpacity(0.05),
                   ),
                   child: Center(child: Text(option, style: TextStyle(fontSize: 16, color: Colors.black87, fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal))),
                 ),
@@ -287,9 +287,4 @@ class _OtherDetailsPageState extends State<OtherDetailsPage> {
     );
   }
 
-  void _saveForm() {
-    if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Form saved successfully!')));
-    }
-  }
 }

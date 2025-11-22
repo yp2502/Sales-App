@@ -112,7 +112,7 @@ class _AllStaffsDashboardState extends State<AllStaffsDashboard> {
             padding: EdgeInsets.only(left: 16, top: 16, bottom: 8),
             child: Text('All Staffs', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ),
-          Container(height: 2, color: Colors.blue),
+          Container(height: 2, color: Theme.of(context).colorScheme.primary),
           Expanded(
             child: ListView(
               children: [

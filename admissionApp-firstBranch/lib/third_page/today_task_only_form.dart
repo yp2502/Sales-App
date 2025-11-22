@@ -1,512 +1,173 @@
-
 import 'package:addmission_app/services/database.dart';
 import 'package:addmission_app/third_page/task_model.dart';
 import 'package:flutter/material.dart';
 
 class TodayTaskOnlyForm extends StatefulWidget {
-  final String defaultRefClient;
-  final String contactId; 
-
-  const TodayTaskOnlyForm({
-    Key? key, 
-    this.defaultRefClient = 'Personal',
-    required this.contactId, 
-  }) : super(key: key);
-
+  final String defaultRefClient, contactId;
+  const TodayTaskOnlyForm({Key? key, this.defaultRefClient = 'Personal', required this.contactId}) : super(key: key);
   @override
   State<TodayTaskOnlyForm> createState() => _TodayTaskOnlyFormState();
 }
 
 class _TodayTaskOnlyFormState extends State<TodayTaskOnlyForm> {
-  DateTime? followUpDate;
-  DateTime? remindLaterDate;
-  TimeOfDay? startTime;
-  TimeOfDay? endTime;
-  DateTime? deadlineDate;
+  DateTime? followUpDate, remindLaterDate, deadlineDate;
+  TimeOfDay? startTime, endTime;
   bool isWorkStatusPending = true;
-  String priority = 'Free';
+  String priority = 'Free', workType = 'Work', assign = 'John Doe', accompaniedBy = 'None', reference = 'None';
   late String refClient;
-  final TextEditingController workDetailsController = TextEditingController();
-  final TextEditingController remarkController = TextEditingController();
-  final DatabaseMethods databaseMethods = DatabaseMethods();
+  final workDetailsController = TextEditingController(), remarkController = TextEditingController();
+  final databaseMethods = DatabaseMethods();
+
   @override
   void initState() {
     super.initState();
-    refClient = widget.defaultRefClient; // Initialize with the passed value
+    refClient = widget.defaultRefClient;
   }
-  // Dropdown selections
-  String workType = 'Work';
-  String assign = 'John Doe';
-  String accompaniedBy = 'None';
-  String reference = 'None';
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.white,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Today Task Only Form',
-          style: TextStyle(
-            fontSize: 18,
-            color: Colors.white,
-          ),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(backgroundColor: Colors.black, leading: IconButton(icon: Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)), title: Text('Today Task Only Form', style: TextStyle(fontSize: 18, color: Colors.white))),
+    body: SingleChildScrollView(
+      padding: EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildDateField('Follow Up Date & Time*', followUpDate ?? DateTime.now(), (d) => setState(() => followUpDate = d)),
+          SizedBox(height: 16),
+          _buildDropdown('Ref Client*', refClient, ['Personal (Personal)', 'Business', 'Other'], (v) => setState(() => refClient = v)),
+          SizedBox(height: 16),
+          _buildDropdown('Work Type*', workType, ['Work', 'Meeting', 'Call', 'Other'], (v) => setState(() => workType = v)),
+          SizedBox(height: 16),
+          _buildTextField('Work Details*', workDetailsController),
+          SizedBox(height: 16),
+          _buildPrioritySection(),
+          SizedBox(height: 16),
+          _buildDateField('Remind Later', remindLaterDate ?? DateTime.now(), (d) => setState(() => remindLaterDate = d)),
+          SizedBox(height: 16),
+          _buildTimeField('Start Time', startTime, (t) => setState(() => startTime = t)),
+          SizedBox(height: 16),
+          _buildTimeField('End Time', endTime, (t) => setState(() => endTime = t)),
+          SizedBox(height: 16),
+          _buildDropdown('Assign', assign, ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams'], (v) => setState(() => assign = v)),
+          SizedBox(height: 16),
+          _buildDropdown('Accompanied by', accompaniedBy, ['None', 'John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams'], (v) => setState(() => accompaniedBy = v)),
+          SizedBox(height: 16),
+          _buildDateField('Deadline', deadlineDate ?? DateTime.now(), (d) => setState(() => deadlineDate = d)),
+          SizedBox(height: 16),
+          _buildDropdown('Reference', reference, ['None', 'Project A', 'Project B', 'Project C', 'Other'], (v) => setState(() => reference = v)),
+          SizedBox(height: 16),
+          _buildWorkStatusSection(),
+          SizedBox(height: 16),
+          _buildTextField('Remark', remarkController),
+          SizedBox(height: 24),
+          Row(children: [Expanded(child: TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel'))), SizedBox(width: 16), Expanded(child: ElevatedButton(onPressed: _saveTask, style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), child: Text('Save')))]),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildDateField(String label, DateTime date, Function(DateTime) onChange) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      InkWell(
+        onTap: () async {
+          final picked = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2024), lastDate: DateTime(2026));
+          if (picked != null) onChange(picked);
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(4)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('${date.day} ${_getMonth(date.month)} ${date.year}', style: TextStyle(fontSize: 16)), Icon(Icons.calendar_today)]),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDateField(
-              'Follow Up Date & Time*',
-              followUpDate ?? DateTime.now(),
-              (date) => setState(() => followUpDate = date),
-            ),
-            const SizedBox(height: 16),
-            _buildCustomDropdownField(
-              'Ref Client*',
-              refClient,
-              ['Personal (Personal)', 'Business', 'Other'],
-              (value) => setState(() => refClient = value),
-            ),
-            const SizedBox(height: 16),
-            _buildCustomDropdownField(
-              'Work Type*',
-              workType,
-              ['Work', 'Meeting', 'Call', 'Other'],
-              (value) => setState(() => workType = value),
-            ),
-            const SizedBox(height: 16),
-            _buildTextField('Work Details*'),
-            const SizedBox(height: 16),
-            _buildPrioritySection(),
-            const SizedBox(height: 16),
-            _buildDateField(
-              'Remind Later',
-              remindLaterDate ?? DateTime.now(),
-              (date) => setState(() => remindLaterDate = date),
-            ),
-            const SizedBox(height: 16),
-            _buildTimeField(),
-            const SizedBox(height: 16),
-            _buildEndTimeField(),
-            const SizedBox(height: 16),
-            _buildCustomDropdownField(
-              'Assign',
-              assign,
-              ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams'],
-              (value) => setState(() => assign = value),
-            ),
-            const SizedBox(height: 16),
-            _buildCustomDropdownField(
-              'Accompanied by',
-              accompaniedBy,
-              ['None', 'John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams'],
-              (value) => setState(() => accompaniedBy = value),
-            ),
-            const SizedBox(height: 16),
-            _buildDateField(
-              'Deadline',
-              deadlineDate ?? DateTime.now(),
-              (date) => setState(() => deadlineDate = date),
-            ),
-            const SizedBox(height: 16),
-            _buildCustomDropdownField(
-              'Reference',
-              reference,
-              ['None', 'Project A', 'Project B', 'Project C', 'Other'],
-              (value) => setState(() => reference = value),
-            ),
-            const SizedBox(height: 16),
-            _buildWorkStatusSection(),
-            const SizedBox(height: 16),
-            _buildTextField('Remark'),
-            const SizedBox(height: 24),
-            _buildBottomButtons(),
-          ],
+    ],
+  );
+
+  Widget _buildDropdown(String label, String value, List<String> items, Function(String) onChange) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      GestureDetector(
+        onTap: () => showModalBottomSheet(
+          context: context,
+          builder: (ctx) {
+            String temp = value;
+            return StatefulBuilder(builder: (ctx, setState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(child: ListView.builder(itemCount: items.length, itemBuilder: (c, i) => ListTile(leading: Icon(temp == items[i] ? Icons.circle : Icons.circle_outlined, color: Colors.black), title: Text(items[i]), onTap: () => setState(() => temp = items[i])))),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [TextButton(onPressed: () { setState(() => temp = ''); Navigator.pop(ctx); }, child: Text('Clear')), TextButton(onPressed: () { onChange(temp); Navigator.pop(ctx); }, child: Text('Done'))]),
+              ],
+            ));
+          },
+        ),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(4)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(value, style: TextStyle(fontSize: 16)), Icon(Icons.arrow_drop_down)]),
         ),
       ),
-    );
-  }
+    ],
+  );
 
-  Widget _buildDateField(String label, DateTime initialDate, Function(DateTime) onChanged) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: DateTime(2024),
-              lastDate: DateTime(2026),
-            );
-            if (picked != null) onChanged(picked);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${initialDate.day} ${_getMonth(initialDate.month)} ${initialDate.year}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const Icon(Icons.calendar_today),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildTextField(String label, TextEditingController controller) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      TextField(controller: controller, decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: Colors.grey.shade300)), contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10))),
+    ],
+  );
 
-  Widget _buildCustomDropdownField(
-    String label,
-    String value,
-    List<String> items,
-    Function(String) onChanged,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () {
-            _showCustomDropdown(items, value, onChanged);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(value, style: const TextStyle(fontSize: 16)),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildPrioritySection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Priority Level', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: ['Urgent', 'IMP', 'Today', 'Tomorrow', 'Day Later', 'Later', 'Process', 'Hold', 'Free'].map((v) => InkWell(onTap: () => setState(() => priority = v), child: Container(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: priority == v ? Colors.blue : Colors.transparent, border: Border.all(color: priority == v ? Colors.blue : Colors.grey.shade300), borderRadius: BorderRadius.circular(4)), child: Text(v, style: TextStyle(color: priority == v ? Colors.white : Colors.black))))).toList()),
+    ],
+  );
 
-  void _showCustomDropdown(List<String> items, String currentValue, Function(String) onChanged) {
-    showModalBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        String tempValue = currentValue;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Expanded(
-              child: ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  return ListTile(
-                    leading: Icon(
-                      tempValue == item ? Icons.circle : Icons.circle_outlined,
-                      color: Colors.black,
-                    ),
-                    title: Text(item),
-                    onTap: () {
-                      setState(() => tempValue = item);
-                    },
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    setState(() => tempValue = '');
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Clear'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    onChanged(tempValue);
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Done'),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
+  Widget _buildTimeField(String label, TimeOfDay? time, Function(TimeOfDay) onChange) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      InkWell(
+        onTap: () async {
+          final picked = await showTimePicker(context: context, initialTime: time ?? TimeOfDay.now());
+          if (picked != null) onChange(picked);
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(4)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(time?.format(context) ?? '12:25 AM', style: TextStyle(fontSize: 16)), Icon(Icons.access_time)]),
+        ),
+      ),
+    ],
+  );
 
-  Widget _buildTextField(String label) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(4),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPrioritySection() {
-    final priorities = [
-      'Urgent', 'IMP', 'Today', 'Tomorrow',
-      'Day Later', 'Later', 'Process', 'Hold', 'Free'
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Priority Level',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: priorities.map((String value) {
-            final isSelected = priority == value;
-            return InkWell(
-              onTap: () => setState(() => priority = value),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.blue : Colors.transparent,
-                  border: Border.all(color: isSelected ? Colors.blue : Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black,
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTimeField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Start Time',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () async {
-            final TimeOfDay? picked = await showTimePicker(
-              context: context,
-              initialTime: startTime ?? TimeOfDay.now(),
-            );
-            if (picked != null) {
-              setState(() => startTime = picked);
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  startTime?.format(context) ?? '12:25 AM',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const Icon(Icons.access_time),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEndTimeField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'End Time',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () async {
-            final TimeOfDay? picked = await showTimePicker(
-              context: context,
-              initialTime: endTime ?? TimeOfDay.now(),
-            );
-            if (picked != null) {
-              setState(() => endTime = picked);
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  endTime?.format(context) ?? '12:25 AM',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const Icon(Icons.access_time),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildWorkStatusSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Work Status',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => setState(() => isWorkStatusPending = true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isWorkStatusPending ? Colors.blue : Colors.grey.shade200,
-                  foregroundColor: isWorkStatusPending ? Colors.white : Colors.black,
-                ),
-                child: const Text('Pending'),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => setState(() => isWorkStatusPending = false),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: !isWorkStatusPending ? Colors.blue : Colors.grey.shade200,
-                  foregroundColor: !isWorkStatusPending ? Colors.white : Colors.black,
-                ),
-                child: const Text('Done'),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  Widget _buildWorkStatusSection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Work Status', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      SizedBox(height: 8),
+      Row(children: [Expanded(child: ElevatedButton(onPressed: () => setState(() => isWorkStatusPending = true), style: ElevatedButton.styleFrom(backgroundColor: isWorkStatusPending ? Colors.blue : Colors.grey.shade200, foregroundColor: isWorkStatusPending ? Colors.white : Colors.black), child: Text('Pending'))), SizedBox(width: 16), Expanded(child: ElevatedButton(onPressed: () => setState(() => isWorkStatusPending = false), style: ElevatedButton.styleFrom(backgroundColor: !isWorkStatusPending ? Colors.blue : Colors.grey.shade200, foregroundColor: !isWorkStatusPending ? Colors.white : Colors.black), child: Text('Done')))]),
+    ],
+  );
 
   void _saveTask() async {
     try {
-      final taskData = TaskModel(
-        followUpDate: '${followUpDate?.day} ${_getMonth(followUpDate?.month ?? 1)} ${followUpDate?.year}',
-        refClient: refClient,
-        workType: workType,
-        workDetails: workDetailsController.text,
-        priority: priority,
-        remindLater: '${remindLaterDate?.day} ${_getMonth(remindLaterDate?.month ?? 1)} ${remindLaterDate?.year}',
-        startTime: startTime?.format(context) ?? '',
-        endTime: endTime?.format(context) ?? '',
-        assign: assign,
-        accompaniedBy: accompaniedBy,
-        deadline: '${deadlineDate?.day} ${_getMonth(deadlineDate?.month ?? 1)} ${deadlineDate?.year}',
-        reference: reference,
-        workStatus: isWorkStatusPending ? 'Pending' : 'Done',
-        remark: remarkController.text,
-      ).toMap();
-
+      final taskData = TaskModel(followUpDate: '${followUpDate?.day} ${_getMonth(followUpDate?.month ?? 1)} ${followUpDate?.year}', refClient: refClient, workType: workType, workDetails: workDetailsController.text, priority: priority, remindLater: '${remindLaterDate?.day} ${_getMonth(remindLaterDate?.month ?? 1)} ${remindLaterDate?.year}', startTime: startTime?.format(context) ?? '', endTime: endTime?.format(context) ?? '', assign: assign, accompaniedBy: accompaniedBy, deadline: '${deadlineDate?.day} ${_getMonth(deadlineDate?.month ?? 1)} ${deadlineDate?.year}', reference: reference, workStatus: isWorkStatusPending ? 'Pending' : 'Done', remark: remarkController.text).toMap();
       await databaseMethods.saveTask(widget.contactId, taskData);
       Navigator.pop(context, true);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving task: $e')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving task: $e')));
     }
   }
 
-  // Update the bottom buttons widget
-  Widget _buildBottomButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: ElevatedButton(
-            onPressed: _saveTask,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Save'),
-          ),
-        ),
-      ],
-    );
-  }
+  String _getMonth(int month) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][month - 1];
 }
-  String _getMonth(int month) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return months[month - 1];
-  }

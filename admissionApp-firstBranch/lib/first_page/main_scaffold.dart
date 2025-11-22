@@ -52,13 +52,13 @@ class _MainScaffoldState extends State<MainScaffold> {
                   MaterialPageRoute(builder: (context) => const Student()),
                 );
               },
-              backgroundColor: Colors.blue,
+              backgroundColor:Color(0xFFFFC107),
               child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
       drawer: ATechDrawer(),
       appBar: AppBar(
-        backgroundColor: Colors.blue,
+        backgroundColor: Color(0xFFFFC107),
         foregroundColor: Colors.white,
         leading: Builder(
           builder: (BuildContext context) {
@@ -87,7 +87,7 @@ class _MainScaffoldState extends State<MainScaffold> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.blue,
+        selectedItemColor: Color(0xFFFFC107),
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
         currentIndex: _selectedIndex,

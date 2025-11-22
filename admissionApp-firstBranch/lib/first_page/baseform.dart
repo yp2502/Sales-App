@@ -1,691 +1,199 @@
 import 'package:flutter/material.dart';
 import 'otherdetails_salesappform.dart';
+import 'package:addmission_app/theme/app_theme.dart';
 
 class CompleteSalesForm extends StatefulWidget {
   final String companyName;
   final Function(BuildContext) onBackPressed;
 
-  const CompleteSalesForm({
-    Key? key,
-    required this.companyName,
-    required this.onBackPressed,
-  }) : super(key: key);
+  const CompleteSalesForm({Key? key, required this.companyName, required this.onBackPressed}) : super(key: key);
 
   @override
   State<CompleteSalesForm> createState() => _CompleteSalesFormState();
 }
 
 class _CompleteSalesFormState extends State<CompleteSalesForm> {
-  // Page 1 form data
-  String? selectedStatus;
-  String? selectedLeadType;
-  DateTime selectedDate = DateTime.now();
-  late String selectedCompany;
-  bool showCompanySelection = false;
-  
-  // Page 1 controllers
-  final TextEditingController leadNameController = TextEditingController();
-  final TextEditingController leadProfessionController = TextEditingController();
-  final TextEditingController leadWhatsappController = TextEditingController();
-  final TextEditingController leadContact2Controller = TextEditingController();
-  final TextEditingController leadAddressController = TextEditingController();
-  final TextEditingController leadSourceController = TextEditingController();
-  final TextEditingController leadRemarkController = TextEditingController();
-  
-  final List<String> companies = [
-    'Future Interior',
-    'A Tech Construction Company',
-    'A Tech IT Company',
-    'A Tech Educations',
-    'A Tech Consultancy',
-    'HLP Activity Centre',
-    'HLP High School',
-    'Mango Villa Resort',
-    'A Tech Developers',
-  ];
+  String? _status, _leadType;
+  DateTime _date = DateTime.now();
+  late String _company;
+  bool _showCompanySelect = false;
+
+  final _ctrls = {
+    'name': TextEditingController()..text = "yukta",
+    'prof': TextEditingController(),
+    'whatsapp': TextEditingController(),
+    'contact2': TextEditingController(),
+    'address': TextEditingController(),
+    'source': TextEditingController(),
+    'remark': TextEditingController(),
+  };
+
+  final _companies = ['Future Interior', 'A Tech Construction Company', 'A Tech IT Company', 'A Tech Educations', 'A Tech Consultancy', 'HLP Activity Centre', 'HLP High School', 'Mango Villa Resort', 'A Tech Developers'];
 
   @override
   void initState() {
     super.initState();
-    selectedCompany = widget.companyName;
-    leadNameController.text = "yukta";
+    _company = widget.companyName;
   }
 
-  // Method to handle company selection
-  void handleCompanySelection(String company) {
-    setState(() {
-      selectedCompany = company;
-      showCompanySelection = false;
-    });
-  }
+  void _selectCompany(String c) => setState(() {
+    _company = c;
+    _showCompanySelect = false;
+  });
 
-  // Widget for lead type option
-  Widget buildLeadTypeOption(String type) {
-    bool isSelected = selectedLeadType == type;
-    
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedLeadType = type;
-          });
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: isSelected ? Colors.blue : Colors.grey,
-              width: isSelected ? 2 : 1,
-            ),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Center(
-            child: Text(
-              type,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-              ),
-              textAlign: TextAlign.center,
+  Widget _option(String txt, String? sel, Function(String) onTap, {int flex = 1}) => Expanded(
+    flex: flex,
+    child: GestureDetector(
+      onTap: () => setState(() => onTap(txt)),
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(border: Border.all(color: sel == txt ? AppColors.primary : AppColors.border, width: sel == txt ? 2 : 1), borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Center(child: Text(txt, style: AppTextStyles.body2.copyWith(color: sel == txt ? AppColors.primaryDark : AppColors.textPrimary), textAlign: TextAlign.center)),
+      ),
+    ),
+  );
+
+  Widget _companySelect() => Scaffold(
+    backgroundColor: AppColors.surface,
+    appBar: AppBar(
+      title: Text("Company", style: AppTextStyles.h2),
+      automaticallyImplyLeading: false,
+    ),
+    body: Column(
+      children: [
+        Padding(padding: EdgeInsets.all(AppSpacing.md), child: TextField(decoration: InputDecoration(hintText: "Search", border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))))),
+        Expanded(
+          child: ListView.builder(
+            itemCount: _companies.length,
+            itemBuilder: (ctx, i) => ListTile(
+              leading: Radio<String>(value: _companies[i], groupValue: _company, onChanged: (v) => v != null ? _selectCompany(v) : null, activeColor: AppColors.primary),
+              title: Text(_companies[i], style: AppTextStyles.body1),
+              onTap: () => _selectCompany(_companies[i]),
             ),
           ),
         ),
-      ),
-    );
+        Padding(padding: EdgeInsets.all(AppSpacing.md), child: Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setState(() => _showCompanySelect = false), child: Text("Done")))),
+      ],
+    ),
+  );
+
+  void _next() => Navigator.push(context, MaterialPageRoute(builder: (ctx) => OtherDetailsPage(
+    page1Data: {
+      'selectedStatus': _status,
+      'selectedLeadType': _leadType,
+      'selectedDate': _date,
+      'selectedCompany': _company,
+      'leadName': _ctrls['name']!.text,
+      'leadProfession': _ctrls['prof']!.text,
+      'leadWhatsapp': _ctrls['whatsapp']!.text,
+      'leadContact2': _ctrls['contact2']!.text,
+      'leadAddress': _ctrls['address']!.text,
+      'leadSource': _ctrls['source']!.text,
+      'leadRemark': _ctrls['remark']!.text,
+    },
+    onBackPressed: widget.onBackPressed,
+  )));
+
+  String _month(int m) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
+  String _time(DateTime d) {
+    final h = d.hour > 12 ? d.hour - 12 : d.hour;
+    final p = d.hour >= 12 ? 'PM' : 'AM';
+    final hs = h == 0 ? '12' : h.toString();
+    final ms = d.minute.toString().padLeft(2, '0');
+    return '$hs:$ms $p';
   }
 
-  // Widget for lead status option
-  Widget buildLeadStatusOption(String status) {
-    bool isSelected = selectedStatus == status;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedStatus = status;
-          });
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: isSelected ? Colors.blue : Colors.grey,
-              width: isSelected ? 2 : 1,
-            ),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Center(
-            child: Text(
-              status,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Company selection page
-  Widget buildCompanySelectionPage() {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          "Company",
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 25.0,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        automaticallyImplyLeading: false,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: "Search",
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: companies.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  leading: Radio<String>(
-                    value: companies[index],
-                    groupValue: selectedCompany,
-                    onChanged: (value) {
-                      if (value != null) {
-                        handleCompanySelection(value);
-                      }
-                    },
-                  ),
-                  title: Text(
-                    companies[index],
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  onTap: () {
-                    handleCompanySelection(companies[index]);
-                  },
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () {
-                  setState(() {
-                    showCompanySelection = false;
-                  });
-                },
-                child: Text(
-                  "Done",
-                  style: TextStyle(
-                    color: Colors.blue,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Method to navigate to Other Details page
-  void navigateToOtherDetails() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => OtherDetailsPage(
-          // Pass the form data to the next page
-          page1Data: {
-            'selectedStatus': selectedStatus,
-            'selectedLeadType': selectedLeadType,
-            'selectedDate': selectedDate,
-            'selectedCompany': selectedCompany,
-            'leadName': leadNameController.text,
-            'leadProfession': leadProfessionController.text,
-            'leadWhatsapp': leadWhatsappController.text,
-            'leadContact2': leadContact2Controller.text,
-            'leadAddress': leadAddressController.text,
-            'leadSource': leadSourceController.text,
-            'leadRemark': leadRemarkController.text,
-          },
-          onBackPressed: widget.onBackPressed,
-        ),
-      ),
-    );
-  }
+  Widget _field(String label, TextEditingController ctrl, {int lines = 1, TextInputType type = TextInputType.text}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: AppTextStyles.body1),
+      SizedBox(height: AppSpacing.sm),
+      TextFormField(controller: ctrl, style: AppTextStyles.body2, decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm)), contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md)), maxLines: lines, keyboardType: type),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
-    // Show company selection page if needed
-    if (showCompanySelection) {
-      return buildCompanySelectionPage();
-    }
-    
-    // Main Page 1 form
+    if (_showCompanySelect) return _companySelect();
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Row(
-          children: [
-            Text(
-              "ATech",
-              style: TextStyle(
-                color: Colors.blue,
-                fontSize: 18.0,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(width: 8),
-            Text(
-              "Sales App Form - Page 1",
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 18.0,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            widget.onBackPressed(context);
-          },
-        ),
+        title: Row(children: [Text("ATech", style: AppTextStyles.h4.copyWith(color: AppColors.textOnYellow)), SizedBox(width: AppSpacing.sm), Text("Sales App Form - Page 1", style: AppTextStyles.h4.copyWith(color: AppColors.textOnYellow))]),
+        leading: IconButton(icon: Icon(Icons.arrow_back), onPressed: () => widget.onBackPressed(context)),
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Company Field
-              Text(
-                "Company*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
+              Text("Company*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
               GestureDetector(
-                onTap: () {
-                  setState(() {
-                    showCompanySelection = true;
-                  });
-                },
+                onTap: () => setState(() => _showCompanySelect = true),
                 child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          selectedCompany,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.black,
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_drop_down,
-                          color: Colors.grey,
-                        ),
-                      ],
-                    ),
-                  ),
+                  decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(AppRadius.sm)),
                   height: 50,
+                  child: Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.md), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(_company, style: AppTextStyles.body1), Icon(Icons.arrow_drop_down, color: AppColors.textSecondary)])),
                 ),
               ),
-              SizedBox(height: 16),
-
-              // Date & Time
-              Text(
-                "Date & Time*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
+              SizedBox(height: AppSpacing.md),
+              Text("Date & Time*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
+              Container(height: 50, decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(AppRadius.sm)), child: Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.md), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("${_date.day} ${_month(_date.month)} ${_date.year} at ${_time(_date)}", style: AppTextStyles.body1), Icon(Icons.calendar_today, color: AppColors.textSecondary)]))),
+              SizedBox(height: AppSpacing.md),
+              _field("Lead Name*", _ctrls['name']!),
+              SizedBox(height: AppSpacing.md),
+              _field("Lead Profession", _ctrls['prof']!),
+              SizedBox(height: AppSpacing.md),
+              _field("Lead Whatsapp No.*", _ctrls['whatsapp']!, type: TextInputType.phone),
+              SizedBox(height: AppSpacing.md),
+              _field("Lead Contact 2", _ctrls['contact2']!, type: TextInputType.phone),
+              SizedBox(height: AppSpacing.md),
+              Text("Lead Address*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
               Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "${selectedDate.day} ${_getMonthName(selectedDate.month)} ${selectedDate.year} at ${_formatTime(selectedDate)}",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.black,
-                        ),
-                      ),
-                      Icon(
-                        Icons.calendar_today,
-                        color: Colors.grey,
-                      ),
-                    ],
-                  ),
-                ),
+                decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.md), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: TextFormField(controller: _ctrls['address']!, style: AppTextStyles.body2, decoration: InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.md)), maxLines: 1)), Icon(Icons.arrow_drop_down, color: AppColors.textSecondary)])),
               ),
-              SizedBox(height: 16),
-
-              // Lead Name
-              Text(
-                "Lead Name*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              TextFormField(
-                controller: leadNameController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-              ),
-              SizedBox(height: 16),
-
-              // Lead Profession
-              Text(
-                "Lead Profession",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              TextFormField(
-                controller: leadProfessionController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-              ),
-              SizedBox(height: 16),
-
-              // Lead Whatsapp No
-              Text(
-                "Lead Whatsapp No.*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              TextFormField(
-                controller: leadWhatsappController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-                keyboardType: TextInputType.phone,
-              ),
-              SizedBox(height: 16),
-
-              // Lead Contact 2
-              Text(
-                "Lead Contact 2",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              TextFormField(
-                controller: leadContact2Controller,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-                keyboardType: TextInputType.phone,
-              ),
-              
-              SizedBox(height: 16),
-
-              // Lead Address
-              Text(
-                "Lead Address*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
+              SizedBox(height: AppSpacing.md),
+              Text("Lead Type*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
+              Row(children: [_option("Client", _leadType, (v) => _leadType = v), SizedBox(width: AppSpacing.sm), _option("RP", _leadType, (v) => _leadType = v), SizedBox(width: AppSpacing.sm), _option("CP", _leadType, (v) => _leadType = v), SizedBox(width: AppSpacing.sm), _option("Broker", _leadType, (v) => _leadType = v), SizedBox(width: AppSpacing.sm), _option("Investor", _leadType, (v) => _leadType = v)]),
+              SizedBox(height: AppSpacing.sm),
+              Row(children: [_option("Influencer", _leadType, (v) => _leadType = v, flex: 2), Expanded(flex: 3, child: Container())]),
+              SizedBox(height: AppSpacing.md),
+              Text("Lead Status*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
+              Row(children: [_option("Paid", _status, (v) => _status = v), SizedBox(width: AppSpacing.sm), _option("Book", _status, (v) => _status = v), SizedBox(width: AppSpacing.sm), _option("Hot", _status, (v) => _status = v), SizedBox(width: AppSpacing.sm), _option("Warm", _status, (v) => _status = v), SizedBox(width: AppSpacing.sm), _option("Cold", _status, (v) => _status = v), SizedBox(width: AppSpacing.sm), _option("Think", _status, (v) => _status = v)]),
+              SizedBox(height: AppSpacing.sm),
+              Row(children: [_option("Hold", _status, (v) => _status = v, flex: 2), SizedBox(width: AppSpacing.sm), _option("Out", _status, (v) => _status = v, flex: 2), Expanded(flex: 2, child: Container())]),
+              SizedBox(height: AppSpacing.md),
+              Text("Lead Source*", style: AppTextStyles.body1),
+              SizedBox(height: AppSpacing.sm),
               Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: leadAddressController,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          maxLines: 1,
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.grey,
-                      ),
-                    ],
-                  ),
-                ),
+                decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.md), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: TextFormField(controller: _ctrls['source']!, style: AppTextStyles.body2, decoration: InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.md)), maxLines: 1)), Icon(Icons.arrow_drop_down, color: AppColors.textSecondary)])),
               ),
-              SizedBox(height: 16),
-
-              // Lead Type
-              Text(
-                "Lead Type*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              
-              // First row of lead type options
-              Row(
-                children: [
-                  buildLeadTypeOption("Client"),
-                  SizedBox(width: 8),
-                  buildLeadTypeOption("RP"),
-                  SizedBox(width: 8),
-                  buildLeadTypeOption("CP"),
-                  SizedBox(width: 8),
-                  buildLeadTypeOption("Broker"),
-                  SizedBox(width: 8),
-                  buildLeadTypeOption("Investor"),
-                ],
-              ),
-              SizedBox(height: 8),
-              
-              // Second row with Influencer
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: buildLeadTypeOption("Influencer"),
-                  ),
-                  Expanded(flex: 3, child: Container()),
-                ],
-              ),
-              SizedBox(height: 16),
-
-              // Lead Status
-              Text(
-                "Lead Status*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              
-              // First row of status options
-              Row(
-                children: [
-                  buildLeadStatusOption("Paid"),
-                  SizedBox(width: 8),
-                  buildLeadStatusOption("Book"),
-                  SizedBox(width: 8),
-                  buildLeadStatusOption("Hot"),
-                  SizedBox(width: 8),
-                  buildLeadStatusOption("Warm"),
-                  SizedBox(width: 8),
-                  buildLeadStatusOption("Cold"),
-                  SizedBox(width: 8),
-                  buildLeadStatusOption("Think"),
-                ],
-              ),
-              SizedBox(height: 8),
-              
-              // Second row of status options
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: buildLeadStatusOption("Hold"),
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: buildLeadStatusOption("Out"),
-                  ),
-                  Expanded(flex: 2, child: Container()),
-                ],
-              ),
-              SizedBox(height: 16),
-
-              // Lead Source
-              Text(
-                "Lead Source*",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: leadSourceController,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          maxLines: 1,
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.grey,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 16),
-
-              // Lead Remark
-              Text(
-                "Lead Remark",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 8),
-              TextFormField(
-                controller: leadRemarkController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-                maxLines: 3,
-              ),
-              SizedBox(height: 40),
+              SizedBox(height: AppSpacing.md),
+              _field("Lead Remark", _ctrls['remark']!, lines: 3),
+              SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),
       ),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Colors.grey.shade300,
-              width: 1,
-            ),
-          ),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border, width: 1))),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextButton(
-              onPressed: () {
-                widget.onBackPressed(context);
-              },
-              child: Text(
-                "Cancel",
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: navigateToOtherDetails,
-              child: Text(
-                "Next",
-                style: TextStyle(
-                  color: Colors.blue,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            TextButton(onPressed: () => widget.onBackPressed(context), child: Text("Cancel")),
+            ElevatedButton(onPressed: _next, child: Text("Next")),
           ],
         ),
       ),
     );
-  }
-
-  String _getMonthName(int month) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return months[month - 1];
-  }
-  
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour > 12 ? dateTime.hour - 12 : dateTime.hour;
-    final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-    final hourStr = hour == 0 ? '12' : hour.toString();
-    final minuteStr = dateTime.minute.toString().padLeft(2, '0');
-    return '$hourStr:$minuteStr $period';
   }
 }

@@ -44,7 +44,7 @@ class _CurrentStaffFormState extends State<CurrentStaffForm> with SingleTickerPr
         leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.black), onPressed: () => Navigator.of(context).pop()),
         title: Row(
           children: [
-            Text("ATECH", style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text("ATECH", style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(width: 8),
             Text("Current Staff Form", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 16)),
           ],
@@ -54,7 +54,7 @@ class _CurrentStaffFormState extends State<CurrentStaffForm> with SingleTickerPr
           child: TabBar(
             controller: _tabController,
             labelColor: Colors.black,
-            indicatorColor: Colors.blue,
+            indicatorColor: Theme.of(context).colorScheme.primary,
             tabs: const [Tab(text: "Details"), Tab(text: "Other Details")],
           ),
         ) : null,

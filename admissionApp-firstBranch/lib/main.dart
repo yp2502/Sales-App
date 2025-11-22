@@ -1,7 +1,8 @@
+import 'package:addmission_app/first_page/home.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:addmission_app/first_page/main_scaffold.dart';
-import 'theme/app_theme.dart'; // Your theme file path
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,39 +26,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      
-      // Apply your custom theme here
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system, // Automatically switches based on device
-      
+      theme: AppTheme.theme, // ✨ ONE LINE - Yellow & White theme applied to entire app!
       home: MainScaffold(),
     );
   }
 }
-
-
-/* 
-  Example usage of theme in your existing pages:
-
-  // In any widget/page, use theme like this:
-  
-  Text(
-    'Your text',
-    style: Theme.of(context).textTheme.headlineLarge, // Theme text style
-  ),
-  
-  Container(
-    color: AppTheme.primaryColor, // Theme colors
-    padding: EdgeInsets.all(AppTheme.paddingM), // Theme spacing
-  ),
-  
-  AppButton(
-    text: 'Button Text',
-    onPressed: () {},
-  ),
-  
-  AppCard(
-    child: YourContent(),
-  ),
-*/

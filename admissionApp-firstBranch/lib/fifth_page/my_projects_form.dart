@@ -37,7 +37,7 @@ class _MyProjectsFormState extends State<MyProjectsForm> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.blue,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Text(
@@ -200,7 +200,7 @@ class _MyProjectsFormState extends State<MyProjectsForm> {
                       Navigator.of(context).pop();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -337,9 +337,9 @@ class _MyProjectsFormState extends State<MyProjectsForm> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
-                        color: isSelected ? Colors.blue : Colors.white,
+                        color: isSelected ? Theme.of(context).colorScheme.primary : Colors.white,
                         border: Border.all(
-                          color: isSelected ? Colors.blue : Colors.grey[300]!,
+                          color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey[300]!,
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -405,9 +405,9 @@ class _MyProjectsFormState extends State<MyProjectsForm> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: selectedStatus == 'Done' ? Colors.blue : Colors.white,
+                color: selectedStatus == 'Done' ? Theme.of(context).colorScheme.primary : Colors.white,
                 border: Border.all(
-                  color: selectedStatus == 'Done' ? Colors.blue : Colors.grey[300]!,
+                  color: selectedStatus == 'Done' ? Theme.of(context).colorScheme.primary : Colors.grey[300]!,
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),

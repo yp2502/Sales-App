@@ -25,7 +25,7 @@ class _ATechDrawerState extends State<ATechDrawer> {
               children: [
                 CircleAvatar(
                   backgroundColor: Colors.white,
-                  child: Text('A', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
+                  child: Text('A', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold)),
                 ),
                 SizedBox(height: 10),
                 Text('A Tech IT', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
@@ -33,7 +33,7 @@ class _ATechDrawerState extends State<ATechDrawer> {
                   child: DropdownButton<String>(
                     value: _selectedOption,
                     iconEnabledColor: Colors.white,
-                    dropdownColor: Colors.blue[700],
+                    dropdownColor: Theme.of(context).colorScheme.primary,
                     style: TextStyle(color: Colors.white, fontSize: 14),
                     items: [
                       DropdownMenuItem(value: 'yuktap2502@gmail.com', child: Text('yuktap2502@gmail.com')),
