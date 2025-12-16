@@ -1,7 +1,5 @@
 import 'package:addmission_app/first_page/ATechDevelopersPage.dart';
-import 'package:addmission_app/first_page/baseform.dart';
 import 'package:flutter/material.dart';
-
 
 class Student extends StatefulWidget {
   const Student({super.key});
@@ -15,7 +13,7 @@ class _StudentState extends State<Student> {
   String? selectedCompany;
   bool showCompanySelection = false;
   
-  final List<String> companies = [
+  final List<String> companies = const [
     'Future Interior',
     'A Tech Construction Company',
     'A Tech IT Company',
@@ -27,32 +25,20 @@ class _StudentState extends State<Student> {
     'A Tech Developers',
   ];
 
-  // Navigate to the appropriate page based on selected company
+  // Navigate to the ATechDevelopersPage regardless of selected company
   void navigateToCompanyPage(String company) {
-    // Close the company selection dialog if it's open
+    // 1. Update state FIRST (close selection, set company)
     setState(() {
       showCompanySelection = false;
+      selectedCompany = company; // Update the selected company name
     });
     
-    // Special handling for A Tech Developers
-    if (company == 'A Tech Developers') {
-      // Navigate to the A Tech Developers specific page
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => ATechDevelopersPage()), // Navigate to special page
-      );
-    } else {
-      // For all other companies, use the original CompanyFormBase
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => CompleteSalesForm(
-          companyName: company,
-          onBackPressed: (BuildContext ctx) {
-            Navigator.pop(ctx);
-          },
-        )),
-      );
-    }
+    // 2. Navigate
+    // Navigate directly to ATechDevelopersPage for ALL companies
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ATechDevelopersPage()),
+    );
   }
 
   // Company selection page
@@ -62,7 +48,7 @@ class _StudentState extends State<Student> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Text(
+        title: const Text(
           "Company",
           style: TextStyle(
             color: Colors.black,
@@ -74,8 +60,8 @@ class _StudentState extends State<Student> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+           Padding( // Removed redundant const from padding to satisfy linter
+            padding: EdgeInsets.all(16.0),
             child: TextField(
               decoration: InputDecoration(
                 hintText: "Search",
@@ -94,23 +80,19 @@ class _StudentState extends State<Student> {
                     value: companies[index],
                     groupValue: selectedCompany,
                     onChanged: (value) {
-                      setState(() {
-                        selectedCompany = value;
-                        // Navigate directly when a radio button is selected
-                        navigateToCompanyPage(value!);
-                      });
+                      // Navigate directly when a radio button is selected
+                      if (value != null) {
+                        navigateToCompanyPage(value);
+                      }
                     },
                   ),
                   title: Text(
                     companies[index],
-                    style: TextStyle(fontSize: 16),
+                    style: const TextStyle(fontSize: 16),
                   ),
                   onTap: () {
-                    setState(() {
-                      selectedCompany = companies[index];
-                      // Navigate directly when a list item is tapped
-                      navigateToCompanyPage(companies[index]);
-                    });
+                    // Navigate directly when a list item is tapped
+                    navigateToCompanyPage(companies[index]);
                   },
                 );
               },
@@ -126,7 +108,7 @@ class _StudentState extends State<Student> {
                     showCompanySelection = false;
                   });
                 },
-                child: Text(
+                child: const Text(
                   "Done",
                   style: TextStyle(
                     color: Colors.blue,
@@ -148,7 +130,7 @@ class _StudentState extends State<Student> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(
+        title: const Row(
           children: [
             Text(
               "ATech",
@@ -170,7 +152,7 @@ class _StudentState extends State<Student> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -179,8 +161,8 @@ class _StudentState extends State<Student> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+          const Padding(
+            padding: EdgeInsets.all(16.0),
             child: Text(
               "Company",
               style: TextStyle(
@@ -198,7 +180,7 @@ class _StudentState extends State<Student> {
                 });
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.black),
                   borderRadius: BorderRadius.circular(5),
@@ -208,12 +190,12 @@ class _StudentState extends State<Student> {
                   children: [
                     Text(
                       selectedCompany ?? "Select a company",
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.black,
                         fontSize: 16,
                       ),
                     ),
-                    Icon(
+                    const Icon(
                       Icons.arrow_drop_down,
                       color: Colors.blue,
                     ),
@@ -222,7 +204,7 @@ class _StudentState extends State<Student> {
               ),
             ),
           ),
-          Spacer(),
+          const Spacer(),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
@@ -232,7 +214,7 @@ class _StudentState extends State<Student> {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  child: Text(
+                  child: const Text(
                     "Cancel",
                     style: TextStyle(
                       color: Colors.black,
@@ -240,7 +222,6 @@ class _StudentState extends State<Student> {
                     ),
                   ),
                 ),
-               
               ],
             ),
           ),

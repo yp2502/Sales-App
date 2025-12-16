@@ -1,5 +1,7 @@
 import 'package:addmission_app/first_page/baseform.dart';
 import 'package:flutter/material.dart';
+// Assuming ATechDevelopersPage is imported alongside baseform
+import 'package:addmission_app/first_page/ATechDevelopersPage.dart'; 
 
 class CompanyPage extends StatefulWidget {
   final bool isEmbedded;
@@ -21,19 +23,31 @@ class _CompanyPageState extends State<CompanyPage> {
     CompanyLeadCount('Mango Villa Resort', 5),
   ];
 
+  // --- NEW NAVIGATION LOGIC (Always goes to ATechDevelopersPage) ---
+  void _navigateToLeadForm(String companyName) {
+    // Navigate to ATechDevelopersPage regardless of company name
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => const ATechDevelopersPage(),
+      ),
+    );
+  }
+
   Widget _item(CompanyLeadCount c) => Container(
     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.grey.shade200))),
     child: ListTile(
-      title: Text(c.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      title: Text(c.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(4)), child: Text('${c.count}', style: TextStyle(fontSize: 14))),
-          SizedBox(width: 8),
-          Icon(Icons.chevron_right),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(4)), child: Text('${c.count}', style: const TextStyle(fontSize: 14))),
+          const SizedBox(width: 8),
+          const Icon(Icons.chevron_right),
         ],
       ),
-      onTap: () => print('Navigating to ${c.name} details'),
+      // Apply the standardized navigation logic here
+      onTap: () => _navigateToLeadForm(c.name),
     ),
   );
 
@@ -43,12 +57,12 @@ class _CompanyPageState extends State<CompanyPage> {
       children: [
         if (!widget.isEmbedded)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                IconButton(icon: Icon(Icons.search, color: Colors.black), onPressed: () {}),
-                IconButton(icon: Icon(Icons.refresh, color: Colors.black), onPressed: () => setState(() {})),
+                IconButton(icon: const Icon(Icons.search, color: Colors.black), onPressed: () {}),
+                IconButton(icon: const Icon(Icons.refresh, color: Colors.black), onPressed: () => setState(() {})),
               ],
             ),
           ),
@@ -63,17 +77,18 @@ class _CompanyPageState extends State<CompanyPage> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [Text("Leads", style: TextStyle(color: Colors.black, fontSize: 20))]),
+        title: const Row(children: [Text("Leads", style: TextStyle(color: Colors.black, fontSize: 20))]),
         actions: [
-          IconButton(icon: Icon(Icons.search, color: Colors.black), onPressed: () {}),
-          IconButton(icon: Icon(Icons.refresh, color: Colors.black), onPressed: () => setState(() {})),
+          IconButton(icon: const Icon(Icons.search, color: Colors.black), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.refresh, color: Colors.black), onPressed: () => setState(() {})),
         ],
       ),
       body: content,
+      // FAB navigation also points to the standardized function
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (ctx) => CompleteSalesForm(companyName: 'Select a company', onBackPressed: (c) => Navigator.pop(c)))),
+        onPressed: () => _navigateToLeadForm('Default Selection'),
         backgroundColor: Colors.blue,
-        child: Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
