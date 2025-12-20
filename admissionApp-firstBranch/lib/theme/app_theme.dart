@@ -1,24 +1,17 @@
-// ============================================
-// FILE: lib/theme/app_theme.dart
-// ONE FILE TO RULE THEM ALL - Complete Theme System
-// ============================================
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// ============================================
-// COLORS - All app colors in one place
-// ============================================
 class AppColors {
   // Yellow & White Theme
-  static const Color primary = Color(0xFFFFC107); // Yellow
+  static const Color primary = Color(0xFFFFC107); // Yellow (Main chip, FAB, Header)
   static const Color primaryDark = Color(0xFFFFA000);
-  static const Color primaryLight = Color(0xFFFFD54F);
+  static const Color primaryLight = Color(0xFFFFD54F); // Used for borders
   static const Color accent = Color(0xFFFFEB3B);
   
   // Backgrounds
-  static const Color background = Color(0xFFFFFBE6); // Light cream
-  static const Color surface = Color(0xFFFFFFFF); // White
+  static const Color background = Color(0xFFFFFBE6); // Light cream (Main screen background)
+  static const Color surface = Color(0xFFFFFFFF); // White (Dialogs, unselected chips)
   static const Color card = Color(0xFFFFFFFF);
   
   // Text
@@ -28,12 +21,12 @@ class AppColors {
   static const Color textOnYellow = Color(0xFF000000);
   
   // Others
-  static const Color border = Color(0xFFFFD54F);
+  static const Color border = Color(0xFFFFD54F); // Light Yellow border for inputs/unselected elements
   static const Color error = Color(0xFFD32F2F);
   static const Color success = Color(0xFF4CAF50);
   
-  // Aliases for backward compatibility (if you used Colors.blue anywhere)
-  static const Color blue = primary; // Now blue = yellow!
+  // Aliases for backward compatibility
+  static const Color blue = primary;
   static const Color white = surface;
   static const Color black = textPrimary;
 }
@@ -45,16 +38,16 @@ class AppTextStyles {
   // Font family used everywhere
   static String fontFamily = 'Poppins';
   
-  // Headings
-  static TextStyle h1 = GoogleFonts.poppins(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.textPrimary);
-  static TextStyle h2 = GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary);
-  static TextStyle h3 = GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static TextStyle h4 = GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
+  // Headings - ADJUSTED SIZES for normal mobile look
+  static TextStyle h1 = GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary); // Was 32
+  static TextStyle h2 = GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary); // Was 28
+  static TextStyle h3 = GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary); // Was 24 (Now better for list titles)
+  static TextStyle h4 = GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary); // Was 20
   
-  // Body
-  static TextStyle body1 = GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.normal, color: AppColors.textPrimary);
-  static TextStyle body2 = GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.normal, color: AppColors.textPrimary);
-  static TextStyle body3 = GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.normal, color: AppColors.textSecondary);
+  // Body - Adjusted slightly
+  static TextStyle body1 = GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.normal, color: AppColors.textPrimary); // Was 16
+  static TextStyle body2 = GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.normal, color: AppColors.textPrimary); // Standard body size
+  static TextStyle body3 = GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.normal, color: AppColors.textSecondary); 
   
   // Special
   static TextStyle button = GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textOnYellow);
@@ -79,8 +72,8 @@ class AppSpacing {
 // ============================================
 class AppRadius {
   static const double sm = 4.0;
-  static const double md = 8.0;
-  static const double lg = 12.0;
+  static const double md = 8.0; // Standard for text inputs/buttons
+  static const double lg = 12.0; // Standard for cards/dialogs
   static const double xl = 16.0;
   static BorderRadius circular(double radius) => BorderRadius.circular(radius);
 }
@@ -125,7 +118,7 @@ class AppTheme {
         displaySmall: AppTextStyles.h3,
         headlineMedium: AppTextStyles.h4,
         titleLarge: AppTextStyles.h4,
-        titleMedium: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+        titleMedium: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w500, color: AppColors.textPrimary), // Adjusted size
         titleSmall: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
         bodyLarge: AppTextStyles.body1,
         bodyMedium: AppTextStyles.body2,
@@ -139,8 +132,8 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textOnYellow,
           elevation: 2,
-          padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.circular(AppRadius.md)),
           textStyle: AppTextStyles.button,
         ),
       ),
@@ -156,33 +149,37 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primaryDark,
           side: BorderSide(color: AppColors.primary, width: 2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.circular(AppRadius.md)),
           textStyle: AppTextStyles.button,
         ),
       ),
       
-      // Cards - White
+      // Cards - White, subtle rounded corners
       cardTheme: CardTheme(
         color: AppColors.card,
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.circular(AppRadius.lg)),
       ),
       
-      // Input fields
+      // Input fields (Dropdowns, TextFields)
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+        
+        // Default Border (Light Yellow/PrimaryLight)
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: AppColors.border),
+          borderRadius: AppRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: AppColors.primaryLight),
         ),
+        // Enabled Border
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: AppColors.border),
+          borderRadius: AppRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: AppColors.primaryLight),
         ),
+        // Focused Border (Primary Yellow)
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.primary, width: 2),
         ),
         labelStyle: GoogleFonts.poppins(color: AppColors.textSecondary),
@@ -204,92 +201,20 @@ class AppTheme {
   }
 }
 
-// ============================================
-// THEME EXTENSIONS - Easy access in widgets
-// ============================================
 extension ThemeExtension on BuildContext {
-  // Quick access to colors
+  
   Color get primaryColor => AppColors.primary;
   Color get backgroundColor => AppColors.background;
   Color get surfaceColor => AppColors.surface;
   Color get textColor => AppColors.textPrimary;
   
-  // Quick access to text styles
   TextStyle get h1 => AppTextStyles.h1;
   TextStyle get h2 => AppTextStyles.h2;
   TextStyle get h3 => AppTextStyles.h3;
   TextStyle get body1 => AppTextStyles.body1;
   TextStyle get body2 => AppTextStyles.body2;
   
-  // Quick access to spacing
   double get sm => AppSpacing.sm;
   double get md => AppSpacing.md;
   double get lg => AppSpacing.lg;
 }
-
-// ============================================
-// HOW TO USE - COPY THIS SECTION
-// ============================================
-
-/* 
-STEP 1: Setup in main.dart
-----------------------------
-import 'theme/app_theme.dart';
-
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'A Tech App',
-      theme: AppTheme.theme,  // ONE LINE - APPLIES EVERYWHERE!
-      home: HomePage(),
-    );
-  }
-}
-
-STEP 2: Use in any page (3 ways)
----------------------------------
-
-// WAY 1: Just import - colors applied automatically
-import 'theme/app_theme.dart';
-
-AppBar(
-  // No backgroundColor needed - theme applies yellow automatically!
-  title: Text("Title"),  // Font is Poppins automatically!
-)
-
-// WAY 2: Use color constants explicitly
-import 'theme/app_theme.dart';
-
-Container(
-  color: AppColors.primary,  // Yellow
-  child: Text("Hello", style: AppTextStyles.h1),
-)
-
-// WAY 3: Use context extensions (shortest!)
-import 'theme/app_theme.dart';
-
-Container(
-  color: context.primaryColor,  // Yellow
-  child: Text("Hello", style: context.h1),
-)
-
-STEP 3: Remove old hardcoded colors (optional)
------------------------------------------------
-Find any:
-  Colors.blue → AppColors.primary (or just remove, theme handles it!)
-  backgroundColor: Colors.blue → (remove line)
-  TextStyle(...) → AppTextStyles.h1 (or h2, body1, etc.)
-
-BENEFITS:
----------
-✅ Change ONE color in app_theme.dart → entire app updates
-✅ Consistent fonts everywhere (Poppins)
-✅ Consistent spacing and radius
-✅ Easy to maintain
-✅ Easy to switch themes (just change AppColors values)
-*/

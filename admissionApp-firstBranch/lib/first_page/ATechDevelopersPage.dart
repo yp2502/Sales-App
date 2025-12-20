@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:addmission_app/theme/app_theme.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
+
 
 // IMPORTANT: Assume this path is correct based on your previous input
 import 'package:addmission_app/first_page/otherdetails_salesappform.dart'; 
@@ -24,12 +23,8 @@ class _ATechDevelopersPageState extends State<ATechDevelopersPage> {
   final List<String> _leadSources = const [
     'Referral', 'Walk In', 'Event', 'FB', 'Website', 'Insta'
   ];
-  final List<String> _advisors = const [
-    'Aakash Karle', 'Abhijeet', 'Pooja', 'Kishor', 'Shama'
-  ];
   final List<String> _subs = ["P1", "P2", "P3"];
   final List<String> _addresses = ["Mumbai", "Pune", "Bangalore", "Delhi", "Other"];
-  final List<String> _schemes = ["Regular", "Premium", "Luxury", "Budget"];
   
   // --- CONTROLLERS & STATE ---
   final _controllers = {
@@ -44,17 +39,11 @@ class _ATechDevelopersPageState extends State<ATechDevelopersPage> {
   String _company = "A Tech Developers"; 
   String _subCompany = "P2";
   String _address = "Mumbai"; // Lead Address
-  String _scheme = "Regular";
-  String _living = "";
-  String? _bhk;
-  String? _demo = "N";
+ 
   String? _leadStatus;
   String? _leadType;
   String? _leadSource;
-  String? _advisor;
-  int _downPayment = 0;
-  double _rate = 0;
-  double _finalAmount = 0;
+  
   
   DateTime? _bookingDate;
   TimeOfDay? _freeTime;
@@ -117,7 +106,7 @@ class _ATechDevelopersPageState extends State<ATechDevelopersPage> {
   String _fmtDate(DateTime d) => "${d.day} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.month - 1]} ${d.year}";
   String _fmtTime(TimeOfDay t) => "${t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod}:${t.minute.toString().padLeft(2, '0')} ${t.period == DayPeriod.am ? 'AM' : 'PM'}";
 
-  void _showDialog(String title, String msg, {bool pop2 = false}) {
+  void _showDialog(String title, String msg) {
     showDialog(context: context, builder: (ctx) => AlertDialog(
       title: Text(title), content: Text(msg), actions: [
         TextButton(child: const Text("OK"), onPressed: () => Navigator.pop(ctx)),

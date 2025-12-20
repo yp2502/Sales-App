@@ -1,4 +1,4 @@
-import 'package:addmission_app/first_page/home.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:addmission_app/first_page/main_scaffold.dart';
